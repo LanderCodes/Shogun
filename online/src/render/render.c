@@ -553,6 +553,38 @@ static void draw_captured(Art *art, int image, int pawns, int shogun, float y)
     art->color = WHITE;
 }
 
+static void draw_bot_controls(Art *art, const Game *game, int portrait)
+{
+    Rect r;
+    const char *labels[2] = {"PLAY BOT", "AUTO BOT"};
+    if (!game->cheat_bot || game->local_side < 0) return;
+
+    for (int i = 0; i < 2; ++i) {
+        int on = (i == 1) ? game->auto_bot : (game->has_bot_move && !game->auto_bot);
+        layout_bot_button(portrait, i, &r);
+        art->color = on ? GOLD : WHITE;
+        art_rect(art, r.x, r.y, r.w, r.h);
+        art->color = on ? GREEN_BUTTON : (i == 1 ? MAROON : TEAL);
+        art_rect(art, r.x + 2.0f, r.y + 2.0f, r.w - 4.0f, r.h - 4.0f);
+        label(art, labels[i], r.x + r.w / 2.0f, r.y + (portrait ? 10.0f : 11.0f),
+              portrait ? 0.85f : 1.0f, WHITE, 1);
+    }
+
+    if (game->has_bot_move) {
+        if (portrait) {
+            label(art, "BOT MOVE READY", 240.0f, 710.0f, 0.85f, GOLD, 1);
+        } else {
+            status_label(art, "BOT MOVE READY", 292.0f, GOLD);
+        }
+    } else if (game->auto_bot) {
+        if (portrait) {
+            label(art, "AUTO BOT ON", 240.0f, 710.0f, 0.85f, GOLD, 1);
+        } else {
+            status_label(art, "AUTO BOT ON", 292.0f, GOLD);
+        }
+    }
+}
+
 static void draw_status(Art *art, const Game *game, int portrait)
 {
     if (!portrait) {
@@ -599,6 +631,7 @@ static void draw_status(Art *art, const Game *game, int portrait)
     }
 
     draw_pause_control(art, portrait);
+    draw_bot_controls(art, game, portrait);
 }
 
 static void draw_pause(Art *art, const Game *game, int portrait)

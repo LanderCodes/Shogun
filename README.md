@@ -11,20 +11,21 @@ live in `original/`.
 
 ```text
 .
-├── CMakeLists.txt          build and test definitions
+├── CMakeLists.txt          root single-player build and tests
 ├── README.md               this file
 ├── plan.md                 change plan
+├── android/                Android (Gradle/NDK) port of online/
+├── online/                 self-contained build with two-player online mode
+├── alt/                    legacy/generated alternate builds
+├── original/               upstream files
 ├── src/
 │   ├── core/               board, rules, AI, game state, settings
 │   ├── render/             renderer, effects, font/glyph mapping, layout
 │   ├── ui/                 app shell, input, menu
 │   └── assets/             embedded image data only
-├── tests/
-│   ├── logic_test.c        headless game-logic and glyph checks
-│   └── smoke_test.c        dummy-SDL rendering and rematch checks
-├── online/                 self-contained build with two-player online mode
-├── original/               upstream README, executable and earlier no-sound copy
-└── alt/                    generated C port and legacy wasm3 build
+└── tests/
+    ├── logic_test.c        headless game-logic and glyph checks
+    └── smoke_test.c        dummy-SDL rendering and rematch checks
 ```
 
 ## Rules implemented

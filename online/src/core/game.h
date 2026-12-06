@@ -50,6 +50,11 @@ typedef struct {
     int pending_decline;
     int pending_rematch;
     int pending_leave;
+    int cheat_bot;
+    int auto_bot;
+    int bot_timer;
+    int has_bot_move;
+    Move bot_move;
 } Game;
 
 void game_init(Game *game, uint32_t seed, const Settings *settings);
@@ -65,5 +70,7 @@ void game_setup_text(Game *game, const char *text);
 void game_setup_backspace(Game *game);
 void game_start_online(Game *game, uint32_t seed, Side side);
 int game_apply_remote_move(Game *game, const Move *move);
+void game_bot_play(Game *game);
+void game_bot_toggle_auto(Game *game);
 
 #endif

@@ -1,2 +1,24 @@
-# Generated CMake build directories
-build/
+# Build directories
+/build/
+/online/build/
+/online/windows-release/
+/online/windows-release-native/
+/alt/wasm3/build/
+/alt/full-c-no-sound/build/
+/alt/no-sound/build/
+
+# Android
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/app/.cxx/
+/android/app/jni/SDL/
+/android/local.properties
+/android/.idea/
+/android/*.iml
+
+# Local/editor
+.DS_Store
+*.swp
+*.swo
+*~

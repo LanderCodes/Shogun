@@ -221,3 +221,24 @@ int layout_setup_item_at(int portrait, float x, float y)
     }
     return -1;
 }
+
+void layout_bot_button(int portrait, int index, Rect *out)
+{
+    if (index < 0) index = 0;
+    if (index > 1) index = 1;
+    if (portrait) {
+        set_rect(out, 18.0f + (float)index * 118.0f, 660.0f, 108.0f, 36.0f);
+    } else {
+        set_rect(out, 558.0f + (float)index * 182.0f, 430.0f, 172.0f, 38.0f);
+    }
+}
+
+int layout_bot_button_at(int portrait, float x, float y)
+{
+    Rect r;
+    for (int i = 0; i < 2; ++i) {
+        layout_bot_button(portrait, i, &r);
+        if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return i;
+    }
+    return -1;
+}

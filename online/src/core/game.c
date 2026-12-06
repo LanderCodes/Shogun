@@ -90,6 +90,30 @@ static void activate_menu(Game *game)
     }
 }
 
+static int is_cheat_name(const char *name)
+{
+    const char *target = "SUPERLANDER";
+    size_t i = 0;
+    if (!name || !name[0]) return 0;
+    while (target[i] && name[i]) {
+        char c = name[i];
+        if (c >= 'a' && c <= 'z') c = (char)(c - 'a' + 'A');
+        if (c != target[i]) return 0;
+        ++i;
+    }
+    return target[i] == '\0' && name[i] == '\0';
+}
+
+static void clear_bot(Game *game)
+{
+    game->has_bot_move = 0;
+    game->bot_timer = 0;
+    game->bot_move.from.row = 0;
+    game->bot_move.from.col = 0;
+    game->bot_move.to.row = 0;
+    game->bot_move.to.col = 0;
+}
+
 static void finish_move(Game *game, const Move *move, int local)
 {
     board_apply(&game->board, move);
@@ -103,6 +127,7 @@ static void finish_move(Game *game, const Move *move, int local)
     game->guide_from = move->from;
     game->guide_to = move->to;
     game->has_guide = 1;
+    clear_bot(game);
 
     game->winner = rules_winner(&game->board);
     if (game->winner >= 0) {
@@ -118,15 +143,36 @@ static void finish_move(Game *game, const Move *move, int local)
     if (!game->two_player && game->turn == SIDE_RED) game->thinking = 12;
 }
 
+static int is_local_turn(const Game *game)
+{
+    if (game->local_side >= 0) return game->turn == (Side)game->local_side;
+    if (!game->two_player) return game->turn != SIDE_RED;
+    return 1;
+}
+
+static void apply_bot_move(Game *game)
+{
+    if (!game->has_bot_move) return;
+    Move legal[MAX_MOVES];
+    int count = rules_generate(&game->board, game->bot_move.from.row,
+                               game->bot_move.from.col, legal, MAX_MOVES);
+    for (int i = 0; i < count; ++i) {
+        if (legal[i].to.row == game->bot_move.to.row &&
+            legal[i].to.col == game->bot_move.to.col) {
+            finish_move(game, &legal[i], game->local_side >= 0);
+            return;
+        }
+    }
+    clear_bot(game);
+}
+
 static void select_cell(Game *game, int row, int col)
 {
     if (!in_board(row, col)) return;
     game->cursor.row = row;
     game->cursor.col = col;
 
-    /* Human input is only accepted on this player's turn. */
-    if (!game->two_player && game->turn == SIDE_RED) return;
-    if (game->local_side >= 0 && game->turn != (Side)game->local_side) return;
+    if (!is_local_turn(game)) return;
 
     if (game->has_selection) {
         for (int i = 0; i < game->move_count; ++i) {
@@ -172,6 +218,27 @@ static void move_cursor(Game *game, int code)
     }
 }
 
+static int game_bot_active(const Game *game)
+{
+    return game->cheat_bot && game->screen == SCREEN_PLAY &&
+           game->local_side >= 0;
+}
+
+void game_bot_play(Game *game)
+{
+    if (!game_bot_active(game) || !is_local_turn(game)) return;
+    apply_bot_move(game);
+}
+
+void game_bot_toggle_auto(Game *game)
+{
+    if (!game_bot_active(game)) return;
+    game->auto_bot = !game->auto_bot;
+    if (game->auto_bot && !game->has_bot_move && is_local_turn(game)) {
+        game->bot_timer = 0;
+    }
+}
+
 void game_init(Game *game, uint32_t seed, const Settings *settings)
 {
     memset(game, 0, sizeof(*game));
@@ -198,6 +265,31 @@ void game_init(Game *game, uint32_t seed, const Settings *settings)
     game->token[0] = '\0';
     game->setup_cursor = 0;
     game->setup_typing = 0;
+    game->cheat_bot = 0;
+    game->auto_bot = 0;
+    game->bot_timer = 0;
+    game->has_bot_move = 0;
+}
+
+static void game_compute_bot_move(Game *game)
+{
+    if (!game_bot_active(game) || !is_local_turn(game)) {
+        if (game->has_bot_move && !is_local_turn(game)) clear_bot(game);
+        return;
+    }
+    if (game->has_bot_move) return;
+    Move move = ai_choose(&game->board, game->turn, 1);
+    if (move.to.row == move.from.row && move.to.col == move.from.col) return;
+    game->bot_move = move;
+    game->has_bot_move = 1;
+    game->bot_timer = game->auto_bot ? 18 : 0;
+    if (!game->has_selection) {
+        game->selected = move.from;
+        game->has_selection = 1;
+        game->move_count = rules_generate(&game->board, move.from.row, move.from.col,
+                                          game->moves, MAX_MOVES);
+        game->cursor = move.to;
+    }
 }
 
 void game_update(Game *game)
@@ -215,6 +307,16 @@ void game_update(Game *game)
         } else {
             finish_move(game, &move, 0);
         }
+    }
+
+    if (game->screen == SCREEN_PLAY) {
+        game_compute_bot_move(game);
+        if (game->auto_bot && game->has_bot_move && is_local_turn(game)) {
+            if (game->bot_timer > 0) --game->bot_timer;
+            else apply_bot_move(game);
+        }
+    } else if (game->has_bot_move) {
+        clear_bot(game);
     }
 }
 
@@ -457,6 +559,11 @@ void game_mouse_down(Game *game, float x, float y, int portrait)
             game->screen = SCREEN_PAUSE;
             break;
         }
+        if (game->cheat_bot && game->local_side >= 0) {
+            int bot = layout_bot_button_at(portrait, x, y);
+            if (bot == 0) { game_bot_play(game); break; }
+            if (bot == 1) { game_bot_toggle_auto(game); break; }
+        }
         int row;
         int col;
         if (layout_cell_at(portrait, x, y, &row, &col)) {
@@ -563,8 +670,16 @@ void game_start_online(Game *game, uint32_t seed, Side side)
     start_game(game, 1);
     game->local_side = (int)side;
     game->online_phase = ONLINE_PLAYING;
-    snprintf(game->online_message, sizeof(game->online_message),
-             "PLAYING %s", game->opponent);
+    game->cheat_bot = is_cheat_name(game->name);
+    game->auto_bot = 0;
+    clear_bot(game);
+    if (game->cheat_bot) {
+        snprintf(game->online_message, sizeof(game->online_message),
+                 "BOT MODE READY");
+    } else {
+        snprintf(game->online_message, sizeof(game->online_message),
+                 "PLAYING %s", game->opponent);
+    }
 }
 
 int game_apply_remote_move(Game *game, const Move *move)
