@@ -43,7 +43,7 @@ This creates `online/build/shogun` and `online/build/shogun-server`.
 
 ## Android build
 
-An Android project lives in `online/android`. It builds the same C game with
+An Android project lives in `android/` at the repository root. It builds the same C game with
 SDL2, adds touch and hardware-back support, and requests the INTERNET permission
 for online play.
 
@@ -52,16 +52,16 @@ Requirements: JDK 17+, Android SDK with NDK 26.3 and CMake 3.22.1. Set
 `$HOME/AndroidTools` as `jdk-*` and `sdk`:
 
 ```bash
-cd online/android
+cd android
 ./build.sh
 ```
 
 `build.sh` downloads SDL2 2.32.10 into `app/jni/SDL` on first use, then runs
 Gradle. The debug APK is written to
-`online/android/app/build/outputs/apk/debug/app-debug.apk`. Install it with:
+`android/app/build/outputs/apk/debug/app-debug.apk`. Install it with:
 
 ```bash
-adb install -r online/android/app/build/outputs/apk/debug/app-debug.apk
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
 Use `./build.sh assembleRelease` for an unsigned release build, then sign it

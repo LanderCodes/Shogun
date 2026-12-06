@@ -104,6 +104,20 @@ Run them:
 CTest runs smoke tests with the dummy SDL video driver and software renderer,
 so the tests work without a display.
 
+### Android
+
+The Android port lives in `android/`. It builds the `online/` client with SDL2
+and includes touch/back-button support for online play.
+
+```bash
+cd android
+./build.sh
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Requirements: JDK 17+, Android SDK/NDK (or tools under `$HOME/AndroidTools`).
+`build.sh` downloads SDL2 automatically on first use.
+
 ### Windows
 
 You do not need `pacman`, Git, CMake or a compiler just to play. Use a prepared
