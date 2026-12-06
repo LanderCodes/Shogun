@@ -8,7 +8,7 @@ static int key_code(SDL_Keycode key)
     case SDLK_LEFT: case SDLK_a: return 3;
     case SDLK_RIGHT: case SDLK_d: return 4;
     case SDLK_RETURN: case SDLK_KP_ENTER: case SDLK_SPACE: return 5;
-    case SDLK_ESCAPE: case SDLK_BACKSPACE: return 6;
+    case SDLK_ESCAPE: case SDLK_BACKSPACE: case SDLK_AC_BACK: return 6;
     default: return 0;
     }
 }
@@ -59,7 +59,7 @@ void input_event(Input *input, const SDL_Event *event, Game *game, App *app)
         if (game_text_input_active(game)) {
             if (key == SDLK_RETURN || key == SDLK_KP_ENTER) {
                 game_key(game, 5);
-            } else if (key == SDLK_ESCAPE) {
+            } else if (key == SDLK_ESCAPE || key == SDLK_AC_BACK) {
                 game_key(game, 6);
             }
             break;
@@ -89,6 +89,22 @@ void input_event(Input *input, const SDL_Event *event, Game *game, App *app)
             game_mouse_down(game, x, y, app->portrait);
         }
         break;
+    case SDL_FINGERDOWN:
+    case SDL_FINGERMOTION: {
+        int w;
+        int h;
+        SDL_GetRendererOutputSize(app->renderer, &w, &h);
+        float x;
+        float y;
+        app_to_logical(app, (int)(event->tfinger.x * (float)w),
+                       (int)(event->tfinger.y * (float)h), &x, &y);
+        if (event->type == SDL_FINGERDOWN) {
+            game_mouse_down(game, x, y, app->portrait);
+        } else {
+            game_mouse_move(game, x, y, app->portrait);
+        }
+        break;
+    }
     case SDL_WINDOWEVENT:
         if (event->window.event == SDL_WINDOWEVENT_RESIZED ||
             event->window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {

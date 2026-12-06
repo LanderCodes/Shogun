@@ -26,6 +26,7 @@ static SDL_Texture *make_target(App *app, int w, int h)
 int app_init(App *app, const char *title)
 {
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
+    SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) < 0) {
         fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
         return 0;
@@ -84,6 +85,7 @@ void app_end(App *app)
 {
     int w;
     int h;
+    SDL_SetRenderTarget(app->renderer, NULL);
     SDL_GetRendererOutputSize(app->renderer, &w, &h);
     float scale = w / (float)app->lw;
     float alt = h / (float)app->lh;
@@ -92,7 +94,6 @@ void app_end(App *app)
     SDL_FRect view = {((float)w - app->lw * scale) / 2.0f,
                       ((float)h - app->lh * scale) / 2.0f,
                       app->lw * scale, app->lh * scale};
-    SDL_SetRenderTarget(app->renderer, NULL);
     SDL_SetRenderDrawColor(app->renderer, 0, 0, 0, 255);
     SDL_RenderClear(app->renderer);
     SDL_RenderCopyF(app->renderer, app->target, NULL, &view);

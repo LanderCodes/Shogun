@@ -41,6 +41,33 @@ ctest --test-dir online/build --output-on-failure
 
 This creates `online/build/shogun` and `online/build/shogun-server`.
 
+## Android build
+
+An Android project lives in `online/android`. It builds the same C game with
+SDL2, adds touch and hardware-back support, and requests the INTERNET permission
+for online play.
+
+Requirements: JDK 17+, Android SDK with NDK 26.3 and CMake 3.22.1. Set
+`JAVA_HOME` and `ANDROID_HOME`, or install the tools under
+`$HOME/AndroidTools` as `jdk-*` and `sdk`:
+
+```bash
+cd online/android
+./build.sh
+```
+
+`build.sh` downloads SDL2 2.32.10 into `app/jni/SDL` on first use, then runs
+Gradle. The debug APK is written to
+`online/android/app/build/outputs/apk/debug/app-debug.apk`. Install it with:
+
+```bash
+adb install -r online/android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+Use `./build.sh assembleRelease` for an unsigned release build, then sign it
+with your own keystore before distributing it. The online token is stored in the
+app's private preference directory on Android.
+
 ## Windows install
 
 For playing, copy the prepared Windows folder containing `shogun.exe` and

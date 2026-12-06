@@ -7,6 +7,9 @@
 #ifndef _WIN32
 #include <sys/stat.h>
 #endif
+#ifdef __ANDROID__
+#include <SDL.h>
+#endif
 
 static void copy_text(char *destination, size_t size, const char *source)
 {
@@ -43,6 +46,14 @@ const char *online_default_server(void)
 
 static void pref_path(char *out, size_t size)
 {
+#ifdef __ANDROID__
+    char *dir = SDL_GetPrefPath("LanderCodes", "SHOGUN");
+    if (dir) {
+        snprintf(out, size, "%s.shogun_online.cfg", dir);
+        SDL_free(dir);
+        return;
+    }
+#endif
     const char *home = getenv("HOME");
     if (!home || !*home) home = getenv("USERPROFILE");
 #ifdef _WIN32
