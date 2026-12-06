@@ -124,7 +124,7 @@ if errorlevel 1 (
     goto :fail
 )
 
-echo Single-file Windows client build ready in online\windows-client
+echo Red shogun king icon build ready in online\windows-client
 exit /b 0
 
 :fail
