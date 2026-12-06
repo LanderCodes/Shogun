@@ -35,7 +35,7 @@ set(ASSET_SOURCES
     src/assets/assets.h
 )
 
-add_executable(shogun src/ui/main.c ${CORE_SOURCES} ${RENDER_SOURCES} ${UI_SOURCES})
+add_executable(shogun WIN32 src/ui/main.c ${CORE_SOURCES} ${RENDER_SOURCES} ${UI_SOURCES} src/assets/redshogun_king.ico)
 target_include_directories(shogun PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(shogun PRIVATE PkgConfig::SDL2 m)
 target_compile_options(shogun PRIVATE -O2 -Wall -Wextra)

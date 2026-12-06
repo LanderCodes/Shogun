@@ -74,8 +74,8 @@ set(ONLINE_CLIENT_SOURCES
     client.c
 )
 
-add_executable(shogun src/ui/main.c ${CORE_SOURCES} ${RENDER_SOURCES}
-    ${UI_SOURCES} ${ONLINE_CLIENT_SOURCES})
+add_executable(shogun WIN32 src/ui/main.c ${CORE_SOURCES} ${RENDER_SOURCES}
+    ${UI_SOURCES} ${ONLINE_CLIENT_SOURCES} src/assets/redshogun_king.ico)
 target_include_directories(shogun PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
     "${CMAKE_CURRENT_SOURCE_DIR}")
