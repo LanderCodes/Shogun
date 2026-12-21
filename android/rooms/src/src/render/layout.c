@@ -190,7 +190,7 @@ void layout_setup_field(int portrait, int index, Rect *out)
     if (index < 0) index = 0;
     if (index > 1) index = 1;
     if (portrait) {
-        float ys[2] = {210.0f, 310.0f};
+        float ys[2] = {210.0f, 340.0f};
         set_rect(out, 38.0f, ys[index], 404.0f, 80.0f);
     } else {
         float ys[2] = {130.0f, 210.0f};
@@ -203,7 +203,7 @@ void layout_setup_button(int portrait, int index, Rect *outer, Rect *inner)
     if (index < 0) index = 0;
     if (index > 1) index = 1;
     if (portrait) {
-        float ys[2] = {500.0f, 570.0f};
+        float ys[2] = {500.0f, 600.0f};
         set_rect(outer, 38.0f, ys[index], 404.0f, 58.0f);
         set_rect(inner, 40.0f, ys[index] + 2.0f, 400.0f, 54.0f);
     } else {
