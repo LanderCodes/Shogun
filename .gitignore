@@ -1,5 +1,6 @@
 # Build directories
 /build/
+/rooms/build/
 /online/build/
 /online/windows-release/
 /online/windows-release-native/
